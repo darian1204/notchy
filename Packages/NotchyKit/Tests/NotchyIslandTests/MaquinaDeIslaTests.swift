@@ -236,6 +236,21 @@ import Testing
         #expect(maquina.estado == .reposo)
     }
 
+    @Test func pantallaDespiertaPierdeContraMusica() {
+        var maquina = maquina(["inicio", "musica"])
+        let despierta = PeticionCompacta(modulo: "despierta", prioridad: .pantallaDespierta)
+        let musica = PeticionCompacta(modulo: "musica", prioridad: .musica)
+
+        _ = maquina.recibir(.pedirCompacto(despierta))
+        #expect(maquina.estado == .compacto(despierta))
+        _ = maquina.recibir(.pedirCompacto(musica))
+        #expect(maquina.estado == .compacto(musica))
+        _ = maquina.recibir(.retirarCompacto(modulo: "musica"))
+        #expect(maquina.estado == .compacto(despierta))
+        _ = maquina.recibir(.modulosDisponibles(["inicio"]))
+        #expect(maquina.estado == .compacto(despierta))
+    }
+
     // MARK: Aviso
 
     @Test func elAvisoSeMuestraSeisSegundos() {

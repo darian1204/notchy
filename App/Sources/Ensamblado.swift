@@ -34,6 +34,7 @@ final class Ensamblado {
     let modeloDeTraductor: ModeloDeTraductor
     let modeloDeWindowSnap: ModeloDeWindowSnap
     let modeloDeMonitorSistema: ModeloDeMonitorSistema
+    let modeloDePantallaDespierta: ModeloDePantallaDespierta
     let vigilanteDeHUD: VigilanteDeHUDSistema
     let gestorDeInbox: GestorDeInboxObsidian
     let resumidorDeReuniones: ResumidorDeReuniones
@@ -54,6 +55,7 @@ final class Ensamblado {
     private let adaptadorDeAgente = AdaptadorAgenteOpenCode()
     private let adaptadorDeWindowSnap = AdaptadorWindowSnap()
     private let adaptadorDeMonitor = AdaptadorMonitorDelSistema()
+    private let adaptadorDePantallaDespierta = AdaptadorDePantallaDespierta()
     private let log = Registro.de(.arranque)
 
     init() {
@@ -135,7 +137,11 @@ final class Ensamblado {
         modeloDeColorPicker = ModeloDeColorPicker(
             muestreador: adaptadorDeColor
         )
-        modeloDeScreenTime = ModeloDeScreenTime(hayVideo: { AsercionesDeEnergia.pantallaRetenidaPorUnaApp() })
+        let adaptadorPantallaDespierta = adaptadorDePantallaDespierta
+        modeloDePantallaDespierta = ModeloDePantallaDespierta(puerto: adaptadorDePantallaDespierta)
+        modeloDeScreenTime = ModeloDeScreenTime(hayVideo: {
+            AsercionesDeEnergia.pantallaRetenidaPorUnaApp(excluyendo: adaptadorPantallaDespierta.activa ? 1 : 0)
+        })
         modeloDeClima = ModeloDeClima()
         modeloDeNotificaciones = ModeloDeNotificaciones(
             bus: bus, sistema: AdaptadorDeNotificacionesDelSistema())
@@ -196,7 +202,11 @@ final class Ensamblado {
         )
 
         registro = RegistroDeModulos(ajustes: ajustes)
-        coordinador = CoordinadorDeIsla(registro: registro, bus: bus)
+        coordinador = CoordinadorDeIsla(
+            registro: registro,
+            bus: bus,
+            pantallaDespierta: modeloDePantallaDespierta
+        )
         let ajustesParaHUD = ajustes
         let coordinadorParaHUD = coordinador
         vigilanteDeHUD = VigilanteDeHUDSistema { estado in
@@ -344,6 +354,7 @@ final class Ensamblado {
     }
 
     func detener() {
+        modeloDePantallaDespierta.desactivar()
         vigilanteDeHUD.detener()
         ventanaDeAjustes?.cerrar()
         barraDeMenus?.ocultar()

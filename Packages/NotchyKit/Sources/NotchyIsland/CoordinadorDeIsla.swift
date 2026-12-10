@@ -12,6 +12,8 @@ public final class CoordinadorDeIsla {
     /// La pone el panel al leer la pantalla.
     public var geometria = GeometriaDeIsla()
     public let registro: RegistroDeModulos
+    /// Controla "mantener la pantalla encendida" en la barra y las orejas de la isla.
+    public let pantallaDespierta: ModeloDePantallaDespierta?
     /// Color dominante de la carátula en reproducción (para el tema dinámico de panel o barra).
     public private(set) var hexCaratulaActual: UInt32?
     /// HUD efímero de volumen, brillo o batería que se muestra en las orejas compactas del notch.
@@ -34,13 +36,21 @@ public final class CoordinadorDeIsla {
     public init(
         registro: RegistroDeModulos,
         bus: BusDeEventos? = nil,
+        pantallaDespierta: ModeloDePantallaDespierta? = nil,
         dormir: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.registro = registro
         self.bus = bus
+        self.pantallaDespierta = pantallaDespierta
         self.dormir = dormir
         registro.alCambiar = { [weak self] in self?.sincronizarModulos() }
+        pantallaDespierta?.alCambiar = { [weak self] activa in
+            self?.sincronizarPantallaDespierta(activa)
+        }
         sincronizarModulos()
+        if let pantallaDespierta, pantallaDespierta.activa {
+            sincronizarPantallaDespierta(true)
+        }
         suscribirAlBus()
     }
 
@@ -66,6 +76,7 @@ public final class CoordinadorDeIsla {
     public enum ContenidoDeOrejas {
         case modulo(any ModuloDeIsla, ampliado: Bool)
         case breve(EstadoDeHUDSistema)
+        case pantallaDespierta
     }
 
     /// Qué va en la burbuja de la segunda actividad.
@@ -80,6 +91,11 @@ public final class CoordinadorDeIsla {
         return peticion.prioridad == .grabando
     }
 
+    private var pantallaDespiertaEnOrejas: Bool {
+        guard case .compacto(let peticion) = estado else { return false }
+        return peticion.prioridad == .pantallaDespierta
+    }
+
     private var moduloSecundario: (any ModuloDeIsla)? {
         maquina.secundaria.flatMap { registro.modulo($0.modulo) }
     }
@@ -91,6 +107,7 @@ public final class CoordinadorDeIsla {
         case .aviso, .expandido: return nil
         }
         if let hudActual, !grabacionEnOrejas { return .breve(hudActual) }
+        if pantallaDespiertaEnOrejas { return .pantallaDespierta }
         guard let modulo = moduloCompacto else { return nil }
         return .modulo(modulo, ampliado: asomando && modulo.orejaIzquierdaAmpliada != nil)
     }
@@ -114,7 +131,7 @@ public final class CoordinadorDeIsla {
         switch orejas {
         case .breve: Medidas.orejaBreve
         case .modulo(let modulo, let ampliado): ampliado ? modulo.anchoDeOrejaAmpliada : modulo.anchoDeOreja
-        case nil: Medidas.orejaCompacta
+        case .pantallaDespierta, nil: Medidas.orejaCompacta
         }
     }
 
@@ -183,6 +200,14 @@ public final class CoordinadorDeIsla {
 
     private func sincronizarModulos() {
         recibir(.modulosDisponibles(registro.activos.map(\.identidad.id)))
+    }
+
+    private func sincronizarPantallaDespierta(_ activa: Bool) {
+        if activa {
+            recibir(.pedirCompacto(PeticionCompacta(modulo: "despierta", prioridad: .pantallaDespierta)))
+        } else {
+            recibir(.retirarCompacto(modulo: "despierta"))
+        }
     }
 
     private func suscribirAlBus() {

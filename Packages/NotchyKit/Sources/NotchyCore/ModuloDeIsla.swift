@@ -32,6 +32,7 @@ public enum SaludDeModulo: Sendable, Equatable {
 
 /// Quién gana el estado compacto cuando varios lo piden (ISL-6). Gana el de mayor valor.
 public enum PrioridadCompacta: Int, Sendable, Comparable, CaseIterable {
+    case pantallaDespierta = 0
     case musica = 1
     case reunionProxima
     case grabando
