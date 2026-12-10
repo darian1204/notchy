@@ -65,6 +65,16 @@ import Testing
         #expect(Ajustes(almacen: almacen).vidrio == .pildorasYTarjetas)
     }
 
+    @Test func modoEficientePorDefectoApagadoYPersiste() {
+        let almacen = AlmacenEnMemoria()
+        let ajustes = Ajustes(almacen: almacen)
+        #expect(ajustes.modoEficiente == false)
+        ajustes.modoEficiente = true
+        #expect(Ajustes(almacen: almacen).modoEficiente == true)
+        ajustes.restablecerValoresPorDefecto()
+        #expect(ajustes.modoEficiente == false)
+    }
+
     @Test func tintadoDelVidrioPersisteYSeLimita() {
         let almacen = AlmacenEnMemoria()
         let ajustes = Ajustes(almacen: almacen)

@@ -30,6 +30,7 @@ struct VistaDeBandeja: View {
     @Bindable var modelo: ModeloDeBandeja
     @State private var accionConHover: String?
     @Environment(\.accessibilityReduceMotion) private var reducirMovimiento
+    @Environment(\.modoEficiente) private var modoEficiente
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -87,7 +88,7 @@ struct VistaDeBandeja: View {
                 if !urls.isEmpty {
                     modelo.comprimirEnZip(urls)
                 } else {
-                    withAnimation(Movimiento.cambioDeEstado(reducir: reducirMovimiento)) {
+                    withAnimation(Movimiento.cambioDeEstado(reducir: reducirMovimiento, eficiente: modoEficiente)) {
                         modelo.mostrarSegundaFila.toggle()
                     }
                 }

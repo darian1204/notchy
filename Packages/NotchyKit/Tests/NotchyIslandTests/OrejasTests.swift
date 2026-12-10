@@ -33,7 +33,7 @@ import Testing
         _ = maquina.recibir(.pedirCompacto(musica))
         let efectos = maquina.recibir(.cursorEntro)
         #expect(maquina.asomando)
-        #expect(efectos.contains(.programar(.abrir, MaquinaDeIsla.retardoAlAbrirDesdeCompacto)))
+        #expect(efectos.contains(.programar(.abrir, TiemposDeIsla.normal.abrirDesdeCompacto)))
         _ = maquina.recibir(.cursorSalio)
         #expect(!maquina.asomando)
     }
@@ -42,7 +42,7 @@ import Testing
         var maquina = maquina()
         let efectos = maquina.recibir(.cursorEntro)
         #expect(!maquina.asomando)
-        #expect(efectos.contains(.programar(.abrir, MaquinaDeIsla.retardoAlAbrir)))
+        #expect(efectos.contains(.programar(.abrir, TiemposDeIsla.normal.abrir)))
     }
 
     @Test func lasOrejasCrecenConLaActividad() {

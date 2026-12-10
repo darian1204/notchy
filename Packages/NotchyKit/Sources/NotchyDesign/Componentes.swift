@@ -118,12 +118,23 @@ public enum Movimiento {
         reducir ? .easeInOut(duration: 0.15) : .spring(response: 0.32, dampingFraction: 0.9)
     }
 
-    public static func cambioDeEstado(reducir: Bool) -> Animation {
-        reducir ? .easeInOut(duration: 0.15) : .spring(response: 0.4, dampingFraction: 0.82)
+    public static func cambioDeEstado(reducir: Bool, eficiente: Bool = false) -> Animation {
+        if reducir { return .easeInOut(duration: 0.15) }
+        return eficiente
+            ? .spring(response: 0.24, dampingFraction: 0.9)
+            : .spring(response: 0.4, dampingFraction: 0.82)
     }
 
     /// El contenido entra después de que crece la forma.
-    public static func entradaDeContenido(reducir: Bool) -> Animation {
-        reducir ? .easeInOut(duration: 0.15) : .easeOut(duration: 0.2).delay(0.08)
+    public static func entradaDeContenido(reducir: Bool, eficiente: Bool = false) -> Animation {
+        if reducir { return .easeInOut(duration: 0.15) }
+        return eficiente
+            ? .easeOut(duration: 0.12)
+            : .easeOut(duration: 0.2).delay(0.08)
     }
+}
+
+extension EnvironmentValues {
+    /// Animaciones más cortas cuando el modo eficiente está activo.
+    @Entry public var modoEficiente = false
 }

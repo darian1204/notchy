@@ -259,6 +259,12 @@ public struct VistaDeAjustesYDiagnostico: View {
                     }
                 }
                 .accessibilityLabel("Atajo global para abrir o cerrar")
+
+                Toggle("Modo eficiente", isOn: ajustes.modoEficiente)
+                    .accessibilityLabel("Modo eficiente")
+                Text("La isla abre y cierra sin esperar y con animaciones más cortas")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Section("Inbox") {

@@ -117,4 +117,20 @@ import Testing
         var iterador = eventos.makeAsyncIterator()
         #expect(await iterador.next() == IslaCambioDeEstado(moduloAbierto: "inicio"))
     }
+
+    @Test func modoEficienteAbreAlInstanteSinEsperarAlTemporizador() {
+        let ajustes = Ajustes(almacen: AlmacenEnMemoria())
+        let registro = RegistroDeModulos(ajustes: ajustes)
+        registro.registrar(ModuloFalso("inicio", tamano: Medidas.inicio))
+        let coordinador = CoordinadorDeIsla(
+            registro: registro, dormir: { _ in try await Task.sleep(for: .seconds(60)) })
+
+        coordinador.recibir(.cursorEntro)
+        #expect(coordinador.estado == .reposo)
+        coordinador.recibir(.cursorSalio)
+
+        ajustes.modoEficiente = true
+        coordinador.recibir(.cursorEntro)
+        #expect(coordinador.estado == .expandido(modulo: "inicio"))
+    }
 }

@@ -267,7 +267,7 @@ import Testing
         #expect(maquina.estado == .expandido(modulo: "inicio"))
         _ = maquina.recibir(.cursorEntro)
         let efectos = maquina.recibir(.cursorSalio)
-        #expect(!efectos.contains(.programar(.cerrar, MaquinaDeIsla.retardoAlCerrar)))
+        #expect(!efectos.contains(.programar(.cerrar, TiemposDeIsla.normal.cerrar)))
         _ = maquina.recibir(.vencio(.cerrar))
         _ = maquina.recibir(.clicFuera)
         _ = maquina.recibir(.escape)
@@ -292,7 +292,7 @@ import Testing
         var maquina = maquina()
         _ = maquina.recibir(.fijar(true))
         let efectos = maquina.recibir(.fijar(false))
-        #expect(efectos.contains(.programar(.cerrar, MaquinaDeIsla.retardoAlCerrar)))
+        #expect(efectos.contains(.programar(.cerrar, TiemposDeIsla.normal.cerrar)))
         _ = maquina.recibir(.vencio(.cerrar))
         #expect(maquina.estado == .reposo)
     }
@@ -303,5 +303,28 @@ import Testing
         _ = maquina.recibir(.cursorEntro)
         #expect(maquina.recibir(.fijar(false)).isEmpty)
         #expect(maquina.estado == .expandido(modulo: "inicio"))
+    }
+
+    @Test func enModoEficienteAbreAlInstanteYCierraMasRapido() {
+        var maquina = maquina()
+        maquina.tiempos = .eficiente
+
+        let efectosAlEntrar = maquina.recibir(.cursorEntro)
+        #expect(efectosAlEntrar.contains(.programar(.abrir, .zero)))
+
+        _ = maquina.recibir(.vencio(.abrir))
+        #expect(maquina.estado == .expandido(modulo: "inicio"))
+
+        let efectosAlSalir = maquina.recibir(.cursorSalio)
+        #expect(efectosAlSalir.contains(.programar(.cerrar, .milliseconds(120))))
+    }
+
+    @Test func enModoEficienteDesdeCompactoUsaRetardoCorto() {
+        var maquina = maquina(["inicio", "musica"])
+        maquina.tiempos = .eficiente
+        _ = maquina.recibir(.pedirCompacto(PeticionCompacta(modulo: "musica", prioridad: .musica)))
+
+        let efectos = maquina.recibir(.cursorEntro)
+        #expect(efectos.contains(.programar(.abrir, TiemposDeIsla.eficiente.abrirDesdeCompacto)))
     }
 }
