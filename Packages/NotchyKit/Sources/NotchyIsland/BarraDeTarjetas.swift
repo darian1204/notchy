@@ -59,9 +59,14 @@ struct BarraDeTarjetas: View {
 
             Color.clear.frame(width: coordinador.geometria.pantalla.notch?.width ?? Medidas.notch.width)
 
-            pildora {
-                pestana(.agente)
-                buscar
+            HStack(spacing: 6) {
+                if let pantallaDespierta = coordinador.pantallaDespierta {
+                    botonPantallaDespierta(pantallaDespierta)
+                }
+                pildora {
+                    pestana(.agente)
+                    buscar
+                }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
@@ -134,6 +139,30 @@ struct BarraDeTarjetas: View {
     /// Ícono de la pestaña activa: el acento del tema, o el color del módulo con el tema Clásico.
     private func colorDePestana(_ modulo: (any ModuloDeIsla)?) -> Color {
         acento ?? modulo.map { Color(hex: $0.identidad.color) } ?? Paleta.texto
+    }
+
+    /// Mantener la pantalla encendida: un círculo junto a la píldora de Agente y Buscar.
+    private func botonPantallaDespierta(_ modelo: ModeloDePantallaDespierta) -> some View {
+        let activa = modelo.activa
+        let etiqueta =
+            activa
+            ? "Pantalla encendida: activa"
+            : "Mantener la pantalla encendida (cerrar la tapa sí bloquea)"
+        return Button {
+            modelo.alternar()
+        } label: {
+            Image(systemName: activa ? "cup.and.saucer.fill" : "cup.and.saucer")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(activa ? (acento ?? Color.accentColor) : Paleta.textoDeApoyo)
+                .frame(width: 26, height: 26)
+                .superficieDeIsla(.pildora, en: Circle())
+                .overlay(Circle().strokeBorder(vidrio.pildoras ? Color.clear : Paleta.bordeSuave))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.presion)
+        .help(etiqueta)
+        .accessibilityLabel(etiqueta)
+        .accessibilityAddTraits(activa ? .isSelected : [])
     }
 
     private var buscar: some View {
