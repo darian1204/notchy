@@ -53,14 +53,31 @@ public struct VistaDeIsla: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .environment(\.vidrioDeIsla, vidrio)
         .environment(\.acentoDeIsla, acentoDeTema)
+        .environment(\.modoEficiente, modoEficiente)
         // La isla nunca está "en segundo plano": sin esto el vidrio y los acentos se apagan cuando
         // el panel no tiene el foco del teclado.
         .environment(\.appearsActive, true)
-        .animation(Movimiento.cambioDeEstado(reducir: reducirMovimiento), value: coordinador.estado)
-        .animation(Movimiento.cambioDeEstado(reducir: reducirMovimiento), value: coordinador.hudActual)
-        .animation(Movimiento.cambioDeEstado(reducir: reducirMovimiento), value: coordinador.asomando)
-        .animation(Movimiento.cambioDeEstado(reducir: reducirMovimiento), value: claveDeBurbuja)
+        .animation(
+            Movimiento.cambioDeEstado(reducir: reducirMovimiento, eficiente: modoEficiente),
+            value: coordinador.estado
+        )
+        .animation(
+            Movimiento.cambioDeEstado(reducir: reducirMovimiento, eficiente: modoEficiente),
+            value: coordinador.hudActual
+        )
+        .animation(
+            Movimiento.cambioDeEstado(reducir: reducirMovimiento, eficiente: modoEficiente),
+            value: coordinador.asomando
+        )
+        .animation(
+            Movimiento.cambioDeEstado(reducir: reducirMovimiento, eficiente: modoEficiente),
+            value: claveDeBurbuja
+        )
         .onChange(of: coordinador.estado) { paletaAbierta = false }
+    }
+
+    private var modoEficiente: Bool {
+        coordinador.registro.ajustes.modoEficiente
     }
 
     /// En reposo la isla es el notch: sin hombros, para no asomarse sobre la barra de menús.
@@ -205,7 +222,10 @@ public struct VistaDeIsla: View {
             .padding(.bottom, Medidas.margenInferior)
             .frame(height: altoDelCuerpoEnTarjetas, alignment: .top)
             .clipped()
-            .animation(Movimiento.entradaDeContenido(reducir: reducirMovimiento), value: paletaAbierta)
+            .animation(
+                Movimiento.entradaDeContenido(reducir: reducirMovimiento, eficiente: modoEficiente),
+                value: paletaAbierta
+            )
         }
         // Si un módulo pide más alto del que hay, se recorta abajo; la barra nunca sube fuera de la pantalla.
         .frame(width: coordinador.tamano.width, height: coordinador.tamano.height, alignment: .top)
@@ -256,8 +276,10 @@ public struct VistaDeIsla: View {
                 active: Materializar(escala: 0.97, desplazamiento: -6, opacidad: 0),
                 identity: Materializar(escala: 1, desplazamiento: 0, opacidad: 1))
         return .asymmetric(
-            insertion: aparicion.animation(Movimiento.entradaDeContenido(reducir: reducirMovimiento)),
-            removal: .opacity.animation(Movimiento.cambioDeEstado(reducir: reducirMovimiento)))
+            insertion: aparicion.animation(
+                Movimiento.entradaDeContenido(reducir: reducirMovimiento, eficiente: modoEficiente)),
+            removal: .opacity.animation(
+                Movimiento.cambioDeEstado(reducir: reducirMovimiento, eficiente: modoEficiente)))
     }
 }
 

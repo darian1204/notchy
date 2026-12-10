@@ -41,6 +41,10 @@ public final class Ajustes {
     public var iconoEnBarraDeMenus: Bool {
         didSet { alCambiar(iconoEnBarraDeMenus, oldValue, .iconoEnBarraDeMenus) }
     }
+    /// Abre y cierra la isla sin esperar y con animaciones más cortas.
+    public var modoEficiente: Bool {
+        didSet { alCambiar(modoEficiente, oldValue, .modoEficiente) }
+    }
     /// Registrar Notchy para iniciar al abrir sesión en macOS (SIS-3).
     public var iniciarAlAbrirSesion: Bool {
         didSet { alCambiar(iniciarAlAbrirSesion, oldValue, .iniciarAlAbrirSesion) }
@@ -177,6 +181,7 @@ public final class Ajustes {
         pantalla = Self.leer(.pantalla, de: almacen) ?? .conNotch
         atajo = Self.leer(.atajo, de: almacen) ?? .controlOpcionEspacio
         iconoEnBarraDeMenus = Self.leer(.iconoEnBarraDeMenus, de: almacen) ?? false
+        modoEficiente = Self.leer(.modoEficiente, de: almacen) ?? false
         iniciarAlAbrirSesion = Self.leer(.iniciarAlAbrirSesion, de: almacen) ?? true
         horasRetencionPortapapeles = Self.leer(.horasRetencionPortapapeles, de: almacen) ?? 1
         limiteElementosPortapapeles = Self.leer(.limiteElementosPortapapeles, de: almacen) ?? 2000
@@ -251,7 +256,7 @@ public final class Ajustes {
         case diasRetencionAudioReuniones, guardarAudioReuniones, idiomaTranscripcionPorDefecto
         case preferirMicrofonoInternoConBluetooth, resumirReunionesEnInbox, separarVocesEnReuniones
         case estiloDeIsla, accesosRapidos, herramientasAgenteSiemprePermitidas, vidrio
-        case tarjetasDeInicio, destinoDeInbox, paginaNotion, tintadoDelVidrio
+        case tarjetasDeInicio, destinoDeInbox, paginaNotion, tintadoDelVidrio, modoEficiente
     }
 
     /// Restaura todas las preferencias a sus valores por defecto y limpia el almacén.
@@ -264,6 +269,7 @@ public final class Ajustes {
         pantalla = .conNotch
         atajo = .controlOpcionEspacio
         iconoEnBarraDeMenus = false
+        modoEficiente = false
         iniciarAlAbrirSesion = true
         horasRetencionPortapapeles = 1
         limiteElementosPortapapeles = 2000

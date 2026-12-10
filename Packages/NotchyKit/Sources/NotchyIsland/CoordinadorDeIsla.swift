@@ -163,9 +163,14 @@ public final class CoordinadorDeIsla {
                 temporizadores.removeValue(forKey: temporizador)?.cancel()
             case .programar(let temporizador, let espera):
                 temporizadores[temporizador]?.cancel()
-                temporizadores[temporizador] = Task { [weak self, dormir] in
-                    guard (try? await dormir(espera)) != nil, !Task.isCancelled else { return }
-                    self?.recibir(.vencio(temporizador))
+                if espera <= .zero {
+                    temporizadores.removeValue(forKey: temporizador)
+                    recibir(.vencio(temporizador))
+                } else {
+                    temporizadores[temporizador] = Task { [weak self, dormir] in
+                        guard (try? await dormir(espera)) != nil, !Task.isCancelled else { return }
+                        self?.recibir(.vencio(temporizador))
+                    }
                 }
             }
         }
@@ -182,6 +187,7 @@ public final class CoordinadorDeIsla {
     }
 
     private func sincronizarModulos() {
+        maquina.tiempos = registro.ajustes.modoEficiente ? .eficiente : .normal
         recibir(.modulosDisponibles(registro.activos.map(\.identidad.id)))
     }
 

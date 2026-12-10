@@ -11,6 +11,42 @@ public enum EstadoDeIsla: Equatable, Sendable {
     case expandido(modulo: String)
 }
 
+/// Retardos al abrir y cerrar la isla. En modo eficiente se acortan para responder al instante.
+public struct TiemposDeIsla: Sendable, Equatable {
+    public var abrir: Duration
+    /// Con una actividad en las orejas, el cursor primero la agranda (asomo) y abre después.
+    public var abrirDesdeCompacto: Duration
+    public var cerrar: Duration
+    /// Retardo especial para el espejo: permanece 2 segundos abierto al perder el cursor.
+    public var cerrarEspejo: Duration
+
+    public init(
+        abrir: Duration,
+        abrirDesdeCompacto: Duration,
+        cerrar: Duration,
+        cerrarEspejo: Duration
+    ) {
+        self.abrir = abrir
+        self.abrirDesdeCompacto = abrirDesdeCompacto
+        self.cerrar = cerrar
+        self.cerrarEspejo = cerrarEspejo
+    }
+
+    public static let normal = TiemposDeIsla(
+        abrir: .milliseconds(120),
+        abrirDesdeCompacto: .milliseconds(600),
+        cerrar: .milliseconds(350),
+        cerrarEspejo: .seconds(2)
+    )
+
+    public static let eficiente = TiemposDeIsla(
+        abrir: .zero,
+        abrirDesdeCompacto: .milliseconds(150),
+        cerrar: .milliseconds(120),
+        cerrarEspejo: .seconds(2)
+    )
+}
+
 /// Reglas de la isla, sin ventanas ni relojes: recibe entradas y contesta con el estado nuevo
 /// y los temporizadores que hay que programar o cancelar. Así se prueba completa.
 public struct MaquinaDeIsla: Sendable {
@@ -43,17 +79,13 @@ public struct MaquinaDeIsla: Sendable {
         case fijar(Bool)
     }
 
-    public static let retardoAlAbrir: Duration = .milliseconds(120)
-    /// Con una actividad en las orejas, el cursor primero la agranda (asomo) y abre después.
-    public static let retardoAlAbrirDesdeCompacto: Duration = .milliseconds(600)
-    public static let retardoAlCerrar: Duration = .milliseconds(350)
-    /// Retardo especial para el espejo: permanece 2 segundos abierto al perder el cursor.
-    public static let retardoAlCerrarEspejo: Duration = .seconds(2)
     public static let duracionDelAviso: Duration = .seconds(6)
     /// Tiempo que la isla recuerda el último módulo al cerrarse. Si se reabre antes, vuelve a él.
     public static let memoriaDelUltimoModulo: Duration = .seconds(10)
     /// El módulo que abre el hover cuando está activo.
     public static let moduloDeInicio = ModulosBase.inicio
+
+    public var tiempos = TiemposDeIsla.normal
 
     public private(set) var modulos: [String] = []
     public private(set) var cursorDentro = false
@@ -105,9 +137,9 @@ public struct MaquinaDeIsla: Sendable {
             guard !modulos.isEmpty else { return [] }
             let espera: Duration
             if case .compacto = estado {
-                espera = Self.retardoAlAbrirDesdeCompacto
+                espera = tiempos.abrirDesdeCompacto
             } else {
-                espera = Self.retardoAlAbrir
+                espera = tiempos.abrir
             }
             return [.cancelar(.cerrar), .programar(.abrir, espera)]
 
@@ -117,7 +149,7 @@ public struct MaquinaDeIsla: Sendable {
                 return [.cancelar(.abrir)]
             }
             if fijada { return [.cancelar(.abrir)] }
-            let espera = expandido == "espejo" ? Self.retardoAlCerrarEspejo : Self.retardoAlCerrar
+            let espera = expandido == "espejo" ? tiempos.cerrarEspejo : tiempos.cerrar
             return [.cancelar(.abrir), .programar(.cerrar, espera)]
 
         case .vencio(.abrir):
@@ -148,7 +180,7 @@ public struct MaquinaDeIsla: Sendable {
         case .fijar(false):
             fijada = false
             guard expandido != nil, !cursorDentro else { return [] }
-            return [.programar(.cerrar, Self.retardoAlCerrar)]
+            return [.programar(.cerrar, tiempos.cerrar)]
 
         case .atajo:
             if expandido != nil {
