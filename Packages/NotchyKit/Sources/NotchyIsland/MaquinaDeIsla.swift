@@ -183,7 +183,7 @@ public struct MaquinaDeIsla: Sendable {
 
         case .modulosDisponibles(let nuevos):
             modulos = nuevos
-            peticiones.removeAll { !nuevos.contains($0.modulo) }
+            peticiones.removeAll { $0.prioridad != .pantallaDespierta && !nuevos.contains($0.modulo) }
             if let recordado, !nuevos.contains(recordado) {
                 self.recordado = nil
             }

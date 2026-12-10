@@ -303,6 +303,9 @@ struct BarraDeModulos: View {
                         }
                     }
                 }
+                if let pantallaDespierta = coordinador.pantallaDespierta {
+                    botonPantallaDespierta(pantallaDespierta)
+                }
                 engrane
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -347,6 +350,27 @@ struct BarraDeModulos: View {
         .help(modulo.nombre)
         .accessibilityLabel(modulo.nombre)
         .accessibilityAddTraits(abierto ? .isSelected : [])
+    }
+
+    private func botonPantallaDespierta(_ modelo: ModeloDePantallaDespierta) -> some View {
+        let activa = modelo.activa
+        let etiqueta =
+            activa
+            ? "Pantalla encendida: activa"
+            : "Mantener la pantalla encendida (cerrar la tapa sí bloquea)"
+        return Button {
+            modelo.alternar()
+        } label: {
+            Image(systemName: activa ? "cup.and.saucer.fill" : "cup.and.saucer")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(activa ? (acento ?? Color.accentColor) : Paleta.textoDeApoyo)
+                .frame(width: 22, height: 22)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.presion)
+        .help(etiqueta)
+        .accessibilityLabel(etiqueta)
+        .accessibilityAddTraits(activa ? .isSelected : [])
     }
 
     private var engrane: some View {

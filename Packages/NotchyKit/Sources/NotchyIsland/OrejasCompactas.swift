@@ -33,6 +33,7 @@ struct VistaDeOrejas: View {
         switch contenido {
         case .modulo(let modulo, let ampliado): "\(modulo.identidad.id)-\(ampliado)"
         case .breve(let hud): "breve-\(hud.tipo.rawValue)"
+        case .pantallaDespierta: "pantalla-despierta"
         }
     }
 
@@ -46,6 +47,10 @@ struct VistaDeOrejas: View {
             (ampliado ? modulo.orejaIzquierdaAmpliada : nil) ?? modulo.orejaIzquierdaCompacta
         case .breve(let hud):
             IconoDeActividadBreve(hud: hud, acento: acento)
+        case .pantallaDespierta:
+            Image(systemName: "cup.and.saucer.fill")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(acento ?? Color.accentColor)
         }
     }
 
@@ -55,6 +60,8 @@ struct VistaDeOrejas: View {
             (ampliado ? modulo.orejaDerechaAmpliada : nil) ?? modulo.orejaDerechaCompacta
         case .breve(let hud):
             DatoDeActividadBreve(hud: hud, acento: acento)
+        case .pantallaDespierta:
+            EmptyView()
         }
     }
 
@@ -62,6 +69,7 @@ struct VistaDeOrejas: View {
         switch contenido {
         case .modulo(let modulo, _): modulo.identidad.nombre
         case .breve(let hud): "\(hud.tipo.rawValue) \(hud.etiqueta)"
+        case .pantallaDespierta: "Pantalla encendida: activa"
         }
     }
 
@@ -70,6 +78,8 @@ struct VistaDeOrejas: View {
         case .modulo(let modulo, _): coordinador.recibir(.elegirModulo(modulo.identidad.id))
         case .breve(let hud):
             if let id = hud.tipo.modulo { coordinador.recibir(.elegirModulo(id)) }
+        case .pantallaDespierta:
+            coordinador.pantallaDespierta?.desactivar()
         }
     }
 }

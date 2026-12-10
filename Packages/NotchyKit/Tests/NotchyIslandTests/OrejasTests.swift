@@ -93,4 +93,33 @@ import Testing
         }
         #expect(enOrejas.identidad.id == "grabadora")
     }
+
+    @Test func pantallaDespiertaMuestraOrejaYSeRetiraAlApagar() {
+        let registro = RegistroDeModulos(ajustes: Ajustes(almacen: AlmacenEnMemoria()))
+        for id in ["inicio", "musica"] { registro.registrar(ModuloFalso(id)) }
+        let modelo = ModeloDePantallaDespierta(puerto: PantallaDespiertaFalsa())
+        let coordinador = CoordinadorDeIsla(
+            registro: registro,
+            pantallaDespierta: modelo,
+            dormir: { _ in try await Task.sleep(for: .seconds(60)) }
+        )
+
+        modelo.alternar()
+        guard case .pantallaDespierta = coordinador.orejas else {
+            Issue.record("Se esperaba pantallaDespierta en las orejas")
+            return
+        }
+
+        coordinador.recibir(.pedirCompacto(musica))
+        guard case .modulo(let enOrejas, _) = coordinador.orejas else {
+            Issue.record("La música debe ganar sobre pantallaDespierta")
+            return
+        }
+        #expect(enOrejas.identidad.id == "musica")
+
+        coordinador.recibir(.retirarCompacto(modulo: "musica"))
+        modelo.desactivar()
+        #expect(coordinador.estado == .reposo)
+        #expect(coordinador.orejas == nil)
+    }
 }
