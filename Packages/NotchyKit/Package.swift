@@ -48,7 +48,7 @@ let package = Package(
     products: capas.map { .library(name: $0.nombre, targets: [$0.nombre]) },
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift", from: "7.0.0"),
-        .package(url: "https://github.com/modelcontextprotocol/swift-sdk", from: "0.12.1"),
+        .package(url: "https://github.com/modelcontextprotocol/swift-sdk", from: "1.0.0"),
         .package(url: "https://github.com/FluidInference/FluidAudio", exact: "0.18.4", traits: ["Diarizer"]),
     ],
     targets: targets,
